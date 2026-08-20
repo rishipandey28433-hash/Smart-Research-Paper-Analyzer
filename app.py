@@ -264,10 +264,18 @@ def clear_history():
     return redirect(url_for("history"))
 
 
+# Initialize DB automatically on startup (for WSGI/Gunicorn and local run)
+try:
+    init_database()
+except Exception as _e:
+    print(f"Database initialization note: {_e}")
+
+
 if __name__ == "__main__":
     init_database()
+    port = int(os.environ.get("PORT", 5000))
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host="0.0.0.0",
+        port=port,
         debug=True
     )
