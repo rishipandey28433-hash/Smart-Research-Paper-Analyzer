@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History | Research Paper Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-container">
+        <a href="{{ url_for('index') }}" class="brand">
+            <div class="brand-icon">RP</div>
+            <div class="brand-info">
+                <h1>Research Paper Analyzer</h1>
+                <span>AI-powered academic document intelligence</span>
+            </div>
+        </a>
+
+        <nav class="nav-menu">
+            <a href="{{ url_for('index') }}" class="nav-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                Dashboard
+            </a>
+            <a href="{{ url_for('history') }}" class="nav-link active">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                History
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="report-header">
+        <div>
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                DOCUMENT ACTIVITY
+            </div>
+            <h1>Analysis History</h1>
+            <p>Previously analyzed research documents and their structural and quality metrics.</p>
+        </div>
+
+        <div>
+            <a href="{{ url_for('index') }}" class="btn-primary-action">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                + New Analysis
+            </a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert" style="background:var(--success-light);border-color:var(--success-border);color:var(--success-text);">
+                <div class="alert-icon">✓</div>
+                <div class="alert-body">
+                    <span>{{ messages[0] }}</span>
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="history-card">
+        {% if records %}
+            <div class="history-header">
+                <div style="font-size:14px;font-weight:700;color:var(--text);">
+                    Total Records: <span style="color:var(--primary);font-family:var(--font-mono);">{{ records|length }}</span>
+                </div>
+                <form action="{{ url_for('clear_history') }}" method="POST" onsubmit="return confirm('Are you sure you want to clear all analysis history?');">
+                    <button type="submit" class="btn-action" style="color:var(--danger);border-color:var(--danger-border);background:var(--danger-light);">
+                        Clear All History
+                    </button>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Document</th>
+                            <th>Words</th>
+                            <th>Sentences</th>
+                            <th>Paragraphs</th>
+                            <th>Similarity</th>
+                            <th>Grammar Issues</th>
+                            <th>Analyzed At</th>
+                            <th style="text-align:right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--muted);">
+                                    {{ loop.index }}
+                                </td>
+                                <td>
+                                    <div class="doc-name-cell">
+                                        <span style="font-size:9px;font-weight:800;background:var(--primary-light);color:var(--primary);padding:3px 6px;border-radius:4px;font-family:var(--font-mono);">PDF</span>
+                                        <strong>{{ record.filename }}</strong>
+                                    </div>
+                                </td>
+                                <td style="font-family:var(--font-mono);">{{ record.word_count }}</td>
+                                <td style="font-family:var(--font-mono);">{{ record.sentence_count }}</td>
+                                <td style="font-family:var(--font-mono);">{{ record.paragraph_count }}</td>
+                                <td>
+                                    {% set sim = record.similarity_percentage|default(0.0) %}
+                                    {% if sim < 15 %}
+                                        <span class="badge-similarity low">{{ sim }}%</span>
+                                    {% elif sim < 30 %}
+                                        <span class="badge-similarity medium">{{ sim }}%</span>
+                                    {% else %}
+                                        <span class="badge-similarity high">{{ sim }}%</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge-issues">{{ record.grammar_error_count }} issues</span>
+                                </td>
+                                <td style="font-size:12px;color:var(--muted);">
+                                    {{ record.analyzed_at }}
+                                </td>
+                                <td style="text-align:right;">
+                                    {% if record.id %}
+                                        <form action="{{ url_for('delete_history', record_id=record.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Remove this document from history?');">
+                                            <button type="submit" class="btn-delete-row" title="Delete record">✕</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block;"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                </div>
+                <h3>No analysis history yet</h3>
+                <p>Upload and analyze your first research paper to see results here.</p>
+                <a href="{{ url_for('index') }}" class="btn-primary-action">
+                    Analyze First Paper
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <div>
+            <strong>Research Paper Analyzer</strong> • AI Academic Document Intelligence
+        </div>
+        <div>
+            History Log
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

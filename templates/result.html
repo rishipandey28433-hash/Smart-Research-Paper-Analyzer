@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Report | {{ filename|default('Research Paper') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar">
+    <div class="topbar-container">
+        <a href="{{ url_for('index') }}" class="brand">
+            <div class="brand-icon">RP</div>
+            <div class="brand-info">
+                <h1>Research Paper Analyzer</h1>
+                <span>AI-powered academic document intelligence</span>
+            </div>
+        </a>
+
+        <nav class="nav-menu">
+            <a href="{{ url_for('index') }}" class="nav-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                Dashboard
+            </a>
+            <a href="{{ url_for('history') }}" class="nav-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                History
+            </a>
+        </nav>
+    </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="container">
+
+    <!-- REPORT HEADER -->
+    <div class="report-header">
+        <div>
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                RESEARCH PAPER ANALYSIS
+            </div>
+            <h1>Document Intelligence Report</h1>
+            <p>Comprehensive academic writing evaluation, similarity estimation, and linguistic breakdown.</p>
+        </div>
+
+        <div class="doc-badge">
+            <div class="doc-badge-icon">PDF</div>
+            <div class="doc-badge-info">
+                <div class="doc-badge-label">DOCUMENT ANALYZED</div>
+                <div class="doc-badge-name" title="{{ filename|default('Uploaded Document') }}">{{ filename|default('Document.pdf') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS BAR -->
+    <div class="quick-actions-bar">
+        <div class="quick-actions-info">
+            <span><strong>Status:</strong> Analyzed Successfully</span>
+            <span><strong>Analyzed At:</strong> {{ analysis_time|default('Recently') }}</span>
+        </div>
+        <div class="quick-actions-group">
+            <button type="button" class="btn-action" onclick="window.print()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Print / Save PDF
+            </button>
+            <button type="button" class="btn-action" id="copy-summary-btn" onclick="copyAnalysisSummary()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                Copy Summary
+            </button>
+            <a href="{{ url_for('index') }}" class="btn-action">
+                + New Analysis
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= HERO INSIGHT CARDS ================= -->
+    <div class="hero-insights-grid">
+
+        <!-- SIMILARITY CARD -->
+        <div class="insight-card similarity-insight">
+            <div class="insight-top">
+                <span class="insight-label">SIMILARITY CHECK</span>
+                {% set sim = similarity_percentage|default(0.0) %}
+                {% if sim < 15 %}
+                    <span class="insight-tag low">Low / Standard</span>
+                {% elif sim < 30 %}
+                    <span class="insight-tag medium">Moderate Attention</span>
+                {% else %}
+                    <span class="insight-tag high">High Similarity</span>
+                {% endif %}
+            </div>
+
+            <div class="insight-value">
+                {{ similarity_percentage|default(0) }}<span>%</span>
+            </div>
+
+            <p style="font-size:13px;color:var(--muted);margin-bottom:6px;">
+                Reference-based similarity score across corpus.
+            </p>
+
+            <div class="progress-container">
+                <div class="progress-fill" style="width: {{ similarity_percentage|default(0) }}%;"></div>
+            </div>
+
+            <div class="insight-meta">
+                <div class="insight-meta-item">
+                    <span>Reference Documents:</span>
+                    <strong>{{ reference_count|default(0) }}</strong>
+                </div>
+                <div class="insight-meta-item">
+                    <span>Closest Reference:</span>
+                    <strong>{{ closest_reference|default('None') }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRAMMAR & STYLE CARD -->
+        <div class="insight-card grammar-insight">
+            <div class="insight-top">
+                <span class="insight-label">GRAMMAR & STYLE</span>
+                {% set err_count = grammar_error_count|default(0) %}
+                {% if err_count == 0 %}
+                    <span class="insight-tag low">Excellent</span>
+                {% elif err_count <= 15 %}
+                    <span class="insight-tag low">Minor Revisions</span>
+                {% elif err_count <= 35 %}
+                    <span class="insight-tag medium">Needs Review</span>
+                {% else %}
+                    <span class="insight-tag high">Heavy Revisions</span>
+                {% endif %}
+            </div>
+
+            <div class="insight-value" style="color:var(--text);">
+                {{ grammar_error_count|default(0) }}
+            </div>
+
+            <p style="font-size:13px;color:var(--muted);margin-bottom:6px;">
+                Potential academic writing and readability issues detected.
+            </p>
+
+            <div class="insight-meta" style="margin-top:22px;">
+                <div class="insight-meta-item">
+                    <span>Readability Level:</span>
+                    <strong>{{ statistics.readability_label|default('Standard Academic') }}</strong>
+                </div>
+                <div class="insight-meta-item">
+                    <span>Est. Reading Time:</span>
+                    <strong>~{{ statistics.reading_time_minutes|default(1) }} min read</strong>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= SECTION 01: STATISTICS ================= -->
+    <section class="section-card">
+        <div class="section-header">
+            <div class="section-title-wrap">
+                <span class="section-number">01</span>
+                <h2>Paper Statistics</h2>
+            </div>
+            <span class="section-subtitle">Structural and linguistic measurements</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Words</div>
+                <div class="stat-value">{{ statistics.word_count|default(0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Sentences</div>
+                <div class="stat-value">{{ statistics.sentence_count|default(0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Paragraphs</div>
+                <div class="stat-value">{{ statistics.paragraph_count|default(0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Characters</div>
+                <div class="stat-value">{{ statistics.character_count|default(0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg. Word Length</div>
+                <div class="stat-value">{{ statistics.average_word_length|default(0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg. Words / Sentence</div>
+                <div class="stat-value">{{ statistics.average_sentence_length|default(0) }}</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 02: GRAMMAR & STYLE ANALYSIS ================= -->
+    <section class="section-card">
+        <div class="section-header">
+            <div class="section-title-wrap">
+                <span class="section-number">02</span>
+                <h2>Grammar & Style Analysis</h2>
+            </div>
+            <span class="section-subtitle">{{ grammar_error_count|default(0) }} issues identified</span>
+        </div>
+
+        {% if grammar_issues %}
+            <div class="issue-list">
+                {% for issue in grammar_issues %}
+                    <div class="issue-card">
+                        <div class="issue-index">{{ "%02d"|format(loop.index) }}</div>
+                        <div class="issue-body">
+                            <div class="issue-header">
+                                <strong style="font-size:13px;color:var(--text);">Writing Issue</strong>
+                                <span class="issue-type-badge {{ issue.type|default('Style') }}">{{ issue.type|default('Writing Issue') }}</span>
+                                <span class="sentence-tag">Sentence {{ issue.sentence_number|default(loop.index) }}</span>
+                            </div>
+                            <div class="issue-message">{{ issue.message|default('Potential writing issue detected.') }}</div>
+                            {% if issue.sentence %}
+                                <div class="sentence-quote">"{{ issue.sentence }}"</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">✓</div>
+                <h3>No Writing Issues Detected</h3>
+                <p>The analyzed paper meets all length, formatting, and stylistic guidelines.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- ================= SECTION 03: KEYWORD INTELLIGENCE ================= -->
+    <section class="section-card">
+        <div class="section-header">
+            <div class="section-title-wrap">
+                <span class="section-number">03</span>
+                <h2>Keyword Intelligence</h2>
+            </div>
+            <span class="section-subtitle">Top research terms by frequency</span>
+        </div>
+
+        {% if keywords %}
+            <div class="keywords-container">
+                {% for item in keywords %}
+                    <div class="keyword-chip">
+                        <span class="keyword-text">{{ item.keyword }}</span>
+                        <span class="keyword-count">{{ item.frequency }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:var(--muted);font-size:13px;">No dominant keywords extracted.</p>
+        {% endif %}
+    </section>
+
+    <!-- ================= SECTION 04: EXTRACTED TEXT PREVIEW ================= -->
+    <section class="section-card">
+        <div class="section-header">
+            <div class="section-title-wrap">
+                <span class="section-number">04</span>
+                <h2>Extracted Text Preview</h2>
+            </div>
+            <span class="section-subtitle">Showing first 3,000 characters</span>
+        </div>
+
+        <div class="preview-box">{{ text_preview|default('No text content available.') }}</div>
+    </section>
+
+    <!-- ================= ACTION BUTTONS ================= -->
+    <div class="result-actions">
+        <a href="{{ url_for('index') }}" class="btn-primary-action">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Analyze Another Paper
+        </a>
+        <a href="{{ url_for('history') }}" class="btn-secondary-action">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            View Analysis History
+        </a>
+    </div>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+    <div class="footer-inner">
+        <div>
+            <strong>Research Paper Analyzer</strong> • AI Academic Document Intelligence
+        </div>
+        <div>
+            Report Generated Successfully
+        </div>
+    </div>
+</footer>
+
+<script>
+function copyAnalysisSummary() {
+    const summary = `Research Paper Analysis Report
+Document: {{ filename|default('Paper.pdf') }}
+Similarity: {{ similarity_percentage|default(0) }}% (Closest: {{ closest_reference|default('None') }})
+Writing Issues: {{ grammar_error_count|default(0) }}
+Word Count: {{ statistics.word_count|default(0) }} | Sentences: {{ statistics.sentence_count|default(0) }} | Paragraphs: {{ statistics.paragraph_count|default(0) }}
+Readability: {{ statistics.readability_label|default('Standard Academic') }}`;
+
+    navigator.clipboard.writeText(summary).then(() => {
+        const btn = document.getElementById('copy-summary-btn');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '✓ Copied!';
+        setTimeout(() => {
+            btn.innerHTML = originalHtml;
+        }, 2000);
+    });
+}
+</script>
+
+</body>
+</html>

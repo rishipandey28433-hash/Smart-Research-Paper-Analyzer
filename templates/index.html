@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Paper Analyzer | AI Document Intelligence</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-container">
+        <a href="{{ url_for('index') }}" class="brand">
+            <div class="brand-icon">RP</div>
+            <div class="brand-info">
+                <h1>Research Paper Analyzer</h1>
+                <span>AI-powered academic document intelligence</span>
+            </div>
+        </a>
+
+        <nav class="nav-menu">
+            <a href="{{ url_for('index') }}" class="nav-link active">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                Dashboard
+            </a>
+            <a href="{{ url_for('history') }}" class="nav-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                History
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            RESEARCH DOCUMENT INTELLIGENCE
+        </div>
+        <h2>
+            Analyze your research paper <span class="gradient-text">with clarity.</span>
+        </h2>
+        <p>
+            Upload a research paper and instantly review document statistics, reference similarity, language quality, keyword intelligence, and extracted content.
+        </p>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert">
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-body">
+                    <strong>Upload Notice</strong>
+                    <span>{{ messages[0] }}</span>
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <section class="upload-card">
+        <form id="upload-form" action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data">
+            <div class="file-dropzone" id="dropzone">
+                <input type="file" name="paper" id="paper-file" accept=".pdf" required onchange="handleFileSelect(this)">
+                
+                <div class="upload-icon-wrapper">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <line x1="9" y1="15" x2="12" y2="12"></line>
+                        <line x1="15" y1="15" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+
+                <div class="dropzone-title">Upload your research paper</div>
+                <div class="dropzone-subtitle">Drag & drop your PDF here or browse from device</div>
+                <div class="dropzone-hint">PDF files only • Maximum 20 MB</div>
+            </div>
+
+            <div class="file-selected-badge" id="file-badge">
+                <div class="file-selected-info">
+                    <div class="file-selected-icon">PDF</div>
+                    <div>
+                        <div class="file-selected-name" id="selected-filename">filename.pdf</div>
+                        <div class="file-selected-size" id="selected-filesize">0 KB</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-remove-file" onclick="clearSelectedFile()" title="Remove file">✕</button>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submit-btn">
+                <span class="btn-text">
+                    Analyze Research Paper
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-left:4px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </span>
+                <div class="spinner"></div>
+            </button>
+        </form>
+    </section>
+
+    <section class="features-grid">
+        <div class="feature-card">
+            <span class="feature-number">01</span>
+            <h3>Document Statistics</h3>
+            <p>Words, sentences, paragraphs, characters, and readability metrics.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-number">02</span>
+            <h3>Similarity Analysis</h3>
+            <p>Reference-based similarity checking against academic corpus.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-number">03</span>
+            <h3>Grammar & Style</h3>
+            <p>Potential academic writing, readability, and sentence complexity issues.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-number">04</span>
+            <h3>Keyword Intelligence</h3>
+            <p>Frequently occurring research terminology and topic metrics.</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <div>
+            <strong>Research Paper Analyzer</strong> • AI Academic Document Intelligence
+        </div>
+        <div>
+            Built with Flask & PyMuPDF
+        </div>
+    </div>
+</footer>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('paper-file');
+const fileBadge = document.getElementById('file-badge');
+const filenameLabel = document.getElementById('selected-filename');
+const filesizeLabel = document.getElementById('selected-filesize');
+const form = document.getElementById('upload-form');
+const submitBtn = document.getElementById('submit-btn');
+
+['dragenter', 'dragover'].forEach(eventName => {
+    dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add('dragover');
+    }, false);
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove('dragover');
+    }, false);
+});
+
+dropzone.addEventListener('drop', (e) => {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        handleFileSelect(fileInput);
+    }
+});
+
+function handleFileSelect(input) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        filenameLabel.textContent = file.name;
+        
+        const sizeInMB = file.size / (1024 * 1024);
+        if (sizeInMB >= 1) {
+            filesizeLabel.textContent = sizeInMB.toFixed(2) + ' MB';
+        } else {
+            filesizeLabel.textContent = (file.size / 1024).toFixed(1) + ' KB';
+        }
+        
+        fileBadge.style.display = 'flex';
+    }
+}
+
+function clearSelectedFile() {
+    fileInput.value = '';
+    fileBadge.style.display = 'none';
+}
+
+form.addEventListener('submit', function(e) {
+    if (fileInput.files.length > 0) {
+        submitBtn.classList.add('loading');
+        submitBtn.querySelector('.btn-text').textContent = 'Analyzing Paper...';
+    }
+});
+</script>
+
+</body>
+</html>
