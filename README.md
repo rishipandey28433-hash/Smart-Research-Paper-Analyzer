@@ -264,10 +264,18 @@ Contributions, feedback, and feature suggestions are welcome!
 
 ---
 
+## 👤 Author
+
+**Rishi Pandey**
+* **GitHub**: [@rishipandey28433-hash](https://github.com/rishipandey28433-hash)
+* **Email**: [Rishipandey7909@gmail.com](mailto:Rishipandey7909@gmail.com)
+
+---
+
 ## 📄 License
 
 This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
 
 <p align="center">
-  Made with ❤️ by <a href="https://github.com/rishipandey28433-hash">Rishi Pandey</a>
+  Made with ❤️ by <a href="https://github.com/rishipandey28433-hash">Rishi Pandey</a> • <a href="mailto:Rishipandey7909@gmail.com">Rishipandey7909@gmail.com</a>
 </p>
